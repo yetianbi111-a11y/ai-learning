@@ -1,7 +1,12 @@
 ye1/
 # 忽略模型权重文件
 *.pth
+# 忽略 Python 编译缓存
+__pycache__/
+*.pyc
 
+# 忽略 BERT 新闻数据集
+week7_transformer/BERT/cnews/
 # 忽略 CIFAR-10 数据集文件夹
 week5_projects/CIFAR-10/cifar-10-python/
 week5_projects/CIFAR-10/cifar-10-python.tar.gz

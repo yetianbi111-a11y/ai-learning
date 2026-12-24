@@ -1,14 +1,19 @@
 import time
 
-from database import get_all_models, get_model_by_id, insert_prediction_log, get_prediction_logs
-from fastapi import APIRouter, HTTPException, Query
-from schemas import ModelInfo, PredictRequest, PredictResponse,LogItem
+from database import (
+    get_all_models,
+    get_model_by_id,
+    get_prediction_logs,
+    insert_prediction_log,
+)
+from fastapi import APIRouter, HTTPException, Query, Request
+from schemas import LogItem, ModelInfo, PredictRequest, PredictResponse
 
 router = APIRouter()
 
 
 @router.post("/predict", response_model=PredictResponse)
-def create(req: PredictRequest):
+def create(req: PredictRequest,request:Request):
     """
     start = time.perf_counter()
     model_name = "BERT"
@@ -24,20 +29,21 @@ def create(req: PredictRequest):
         cost_ms=ms,
     )
     """
-    start = time.perf_counter()
     model = get_model_by_id(req.model_id)
     if model==None:
         raise HTTPException(status_code=404,detail="Model's id is false")
-    time.sleep(0.15)
-    ms = int((time.perf_counter() - start) * 1000)
-    input_summary = req.text[:200]
-    log_id=insert_prediction_log(req.model_id,input_summary,"经济",0.8,ms)
+    if req.model_id == 1:
+        predictor = request.app.state.bert_predictor
+        start = time.perf_counter()
+        pred_label, confidence = predictor.predict(req.text)
+        ms = int((time.perf_counter() - start) * 1000)
+    log_id=insert_prediction_log(req.model_id,req.text,pred_label,confidence,ms)
 
     return PredictResponse(
         log_id=log_id,
         model_name=model["model_name"],
-        pred_label="经济",
-        confidence=0.8,
+        pred_label=pred_label,
+        confidence=confidence,
         cost_ms=ms,
     )
 
